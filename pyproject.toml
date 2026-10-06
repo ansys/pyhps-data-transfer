@@ -5,7 +5,7 @@ build-backend = "flit_core.buildapi"
 [project]
 # Check https://flit.readthedocs.io/en/latest/pyproject_toml.html for all available sections
 name = "ansys-hps-data-transfer-client"
-version = "0.5.0"
+version = "0.5.1"
 description = "Python client library for hps data transfer service"
 readme = "README.rst"
 requires-python = ">=3.10,<4.0"
@@ -31,7 +31,6 @@ dependencies = [
     "backoff>=2.2.1",
     "humanize>=4.8.0",
     "requests>=2.21.0",
-    "portend>=3.2.0",
     "filelock>=3.14.0",
     "psutil>=5.9.1",
     "asyncio-atexit>=1.0.0",
