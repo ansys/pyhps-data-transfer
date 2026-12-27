@@ -36,8 +36,8 @@ from ..exceptions import HPSError, NotReadyError, TimeoutError
 
 log = logging.getLogger(__name__)
 
-max_tries_env_name = "ANSYS_DT_CLIENT_RETRY_MAX_TIME"
-max_time_env_name = "ANSYS_DT_CLIENT_RETRY_MAX_TRIES"
+max_tries_env_name = "ANSYS_DT_CLIENT_RETRY_MAX_TRIES"
+max_time_env_name = "ANSYS_DT_CLIENT_RETRY_MAX_TIME"
 
 
 def _on_backoff(details):
@@ -66,14 +66,14 @@ def _giveup(e):
 def _lookup_max_time():
     v = os.getenv(max_time_env_name)
     if v is not None:
-        return v
+        return float(v)
     return 300
 
 
 def _lookup_max_tries():
     v = os.getenv(max_tries_env_name)
     if v is not None:
-        return v
+        return int(v)
     return 40
 
 

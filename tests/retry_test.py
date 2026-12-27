@@ -28,7 +28,7 @@ import logging
 
 import httpx
 
-from ansys.hps.data_transfer.client.api.retry import retry
+from ansys.hps.data_transfer.client.api.retry import _lookup_max_time, _lookup_max_tries, retry
 from ansys.hps.data_transfer.client.exceptions import HPSError, NotReadyError, TimeoutError, raise_for_status
 
 log = logging.getLogger(__name__)
@@ -43,6 +43,44 @@ class Counter:
     def increment(self):
         self.value += 1
         return self.value
+
+
+def test_retry_environment_limits(monkeypatch):
+    """Verify that each retry limit uses its own numeric environment value."""
+    monkeypatch.setenv("ANSYS_DT_CLIENT_RETRY_MAX_TRIES", "3")
+    monkeypatch.setenv("ANSYS_DT_CLIENT_RETRY_MAX_TIME", "12.5")
+
+    max_tries = _lookup_max_tries()
+    max_time = _lookup_max_time()
+    assert isinstance(max_tries, int)
+    assert max_tries == 3
+    assert isinstance(max_time, float)
+    assert max_time == 12.5
+
+
+def test_retry_environment_defaults(monkeypatch):
+    """Verify retry defaults when both environment variables are unset."""
+    monkeypatch.delenv("ANSYS_DT_CLIENT_RETRY_MAX_TRIES", raising=False)
+    monkeypatch.delenv("ANSYS_DT_CLIENT_RETRY_MAX_TIME", raising=False)
+
+    assert _lookup_max_tries() == 40
+    assert _lookup_max_time() == 300
+
+
+def test_retry_environment_max_tries(monkeypatch):
+    """Verify that the decorator enforces the configured attempt limit."""
+    monkeypatch.setenv("ANSYS_DT_CLIENT_RETRY_MAX_TRIES", "2")
+    monkeypatch.setenv("ANSYS_DT_CLIENT_RETRY_MAX_TIME", "30")
+    count = Counter()
+
+    @retry(raise_on_giveup=False, jitter=lambda wait: 0)
+    def fail():
+        count.increment()
+        raise httpx.ConnectError("Connection failed")
+
+    fail()
+
+    assert count.value == 2
 
 
 def test_retry_not_ready(client, storage_path):
